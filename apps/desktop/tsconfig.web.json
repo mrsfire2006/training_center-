@@ -1,0 +1,31 @@
+{
+  "extends": [
+    "@electron-toolkit/tsconfig/tsconfig.web.json",
+    "./.router/tsconfig.json"
+  ],
+  "include": [
+    "src/renderer/src/env.d.ts",
+    "src/renderer/src/**/*",
+    "src/renderer/src/**/*.svelte",
+    "src/preload/*.d.ts",
+    ".router/**/*.ts"
+,
+ "src/main/lib/auth-client.ts"  
+],
+  "compilerOptions": {
+    "composite": true,
+    "verbatimModuleSyntax": true,
+    "useDefineForClassFields": true,
+    "strict": false,
+    "allowJs": true,
+    "checkJs": true,
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "paths": {
+      "$lib": ["./src/renderer/src/lib"],
+      "$lib/*": ["./src/renderer/src/lib/*"],
+     "sv-router/generated": ["./.router/router"]
+    }
+  }
+}

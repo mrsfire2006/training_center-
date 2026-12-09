@@ -1,0 +1,30 @@
+{
+  "name": "training-center",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev:api": "pnpm --filter api dev",
+    "dev:desktop": "pnpm --filter desktop dev",
+    "dev": "concurrently -k -n API,DESKTOP \"pnpm dev:api\" \"wait-on tcp:127.0.0.1:3000 && pnpm dev:desktop\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.26.0",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.26.0",
+  "type": "module",
+  "devDependencies": {
+    "@tailwindcss/forms": "^0.5.11",
+    "@tailwindcss/vite": "^4.3.5",
+    "concurrently": "^10.1.0",
+    "tailwindcss": "^4.3.5",
+    "wait-on": "^9.5.1"
+  }
+}

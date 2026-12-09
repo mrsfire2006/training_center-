@@ -1,0 +1,145 @@
+
+# ==========================================
+# Dependencies - Any Level
+# ==========================================
+
+**/node_modules/
+**/.pnpm-store/
+**/.pnp.*
+**/.npm/
+**/.yarn/
+
+# ==========================================
+# Environment Variables & Secrets
+# ==========================================
+
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.template
+
+# ==========================================
+# Build Outputs - Any Level
+# ==========================================
+
+**/dist/
+**/out/
+**/release/
+**/coverage/
+
+# Do not ignore every build/ directory globally.
+# apps/desktop/build contains required application assets.
+
+# ==========================================
+# TypeScript
+# ==========================================
+
+**/*.tsbuildinfo
+
+# ==========================================
+# Vite & Svelte
+# ==========================================
+
+**/.vite/
+**/.svelte-kit/
+**/.svelte-check/
+**/.vercel/
+
+# ==========================================
+# Electron Builder
+# ==========================================
+
+**/builder-debug.yml
+**/builder-effective-config.yaml
+**/*.blockmap
+
+# ==========================================
+# Drizzle
+# ==========================================
+
+# Keep migrations and metadata tracked.
+# Do not ignore drizzle directories.
+
+# ==========================================
+# Logs
+# ==========================================
+
+**/logs/
+**/*.log
+**/npm-debug.log*
+**/yarn-debug.log*
+**/pnpm-debug.log*
+**/lerna-debug.log*
+
+# ==========================================
+# Operating System
+# ==========================================
+
+**/.DS_Store
+**/.DS_Store?
+**/Thumbs.db
+**/Desktop.ini
+
+# ==========================================
+# IDEs & Editors
+# ==========================================
+
+**/.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/tasks.json
+
+**/*.swp
+**/*.swo
+**/*~
+
+# ==========================================
+# Temporary Files & Caches
+# ==========================================
+
+**/tmp/
+**/temp/
+**/.cache/
+**/.parcel-cache/
+**/.eslintcache
+**/.stylelintcache
+
+# ==========================================
+# Test & Debug
+# ==========================================
+
+**/.nyc_output/
+**/playwright-report/
+**/test-results/
+
+# ==========================================
+# Database & Local Data
+# ==========================================
+
+**/*.sqlite
+**/*.sqlite3
+**/*.db
+**/*.db-journal
+**/*.dump
+**/*.backup
+**/*.sql.gz
+
+# ==========================================
+# Python
+# ==========================================
+
+**/__pycache__/
+**/*.py[cod]
+**/.venv/
+**/venv/
+
+# ==========================================
+# Miscellaneous
+# ==========================================
+
+**/*.orig
+**/*.rej
+**/*.bak
+**/*.tmp
