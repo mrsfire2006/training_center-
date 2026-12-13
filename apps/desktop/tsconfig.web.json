@@ -9,7 +9,7 @@
     "src/renderer/src/**/*.svelte",
     "src/preload/*.d.ts",
     ".router/**/*.ts",
-    "src/main/lib/auth-client.ts"
+    
 ],
   "compilerOptions": {
     "composite": true,

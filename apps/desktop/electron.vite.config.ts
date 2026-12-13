@@ -24,7 +24,8 @@ export default defineConfig({
       tailwindcss(),
       router({
         base: '#',
-        path: 'src/renderer/src/routes'
+        path: 'src/renderer/src/routes',
+        ignore: [/^[A-Z].*\.svelte$/]
       })
     ]
   }

@@ -2,12 +2,10 @@
   import {
     Plus,
     User,
-    UserRound,
     IdCard,
     House,
     Briefcase,
     MapPin,
-    Phone,
     Mars,
     Venus,
     CircleAlert
@@ -22,7 +20,6 @@
   import Input from '$lib/components/ui/input/input.svelte'
   import Textarea from '$lib/components/ui/textarea/textarea.svelte'
   import * as Label from '$lib/components/ui/label/index.js'
-  import * as RadioGroup from '$lib/components/ui/radio-group/index.js'
 
   interface Props {
     open?: boolean
@@ -44,24 +41,27 @@
   let isSubmitting = $state(false)
   let errorMessage = $state<string | null>(null)
 
+  const genders = [
+    { value: 'male', label: 'ذكر', icon: Mars },
+    { value: 'female', label: 'أنثى', icon: Venus }
+  ] as const
+
   // Shared styles
-  const labelClass = 'text-[13px] font-semibold text-foreground/85'
+  const cardClass = 'rounded-2xl border bg-card p-5 shadow-xs'
+  const labelClass = 'text-[13px] font-semibold text-foreground/80'
 
-  const fieldClass =
-    'border-input bg-card shadow-xs transition-all placeholder:text-muted-foreground/70 ' +
-    'hover:border-primary/40 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/10'
+  const groupClass =
+    'group flex h-11 items-stretch overflow-hidden rounded-xl border border-input bg-card transition-all ' +
+    'hover:border-primary/40 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10 ' +
+    'has-disabled:opacity-60'
 
-  const inputClass = `h-11 rounded-xl ${fieldClass}`
+  const slotClass =
+    'flex w-11 shrink-0 items-center justify-center border-e border-input/70 bg-muted/50 ' +
+    'text-muted-foreground transition-colors group-focus-within:bg-primary/10 group-focus-within:text-primary'
 
-  const iconClass =
-    'pointer-events-none absolute inset-s-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 ' +
-    'text-muted-foreground/70 transition-colors group-focus-within:text-primary'
-
-  const optionClass =
-    'group flex cursor-pointer items-center gap-3 rounded-xl border border-input bg-card px-4 py-3 ' +
-    'text-sm font-semibold text-foreground/80 shadow-xs transition-all hover:border-primary/40 ' +
-    'has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5 ' +
-    'has-[[data-state=checked]]:text-primary has-[[data-state=checked]]:ring-4 has-[[data-state=checked]]:ring-primary/10'
+  const bareInput =
+    'h-full flex-1 rounded-none border-0 bg-transparent px-3.5 text-sm shadow-none ' +
+    'placeholder:text-muted-foreground/60 focus-visible:ring-0 dark:bg-transparent'
 
   // Reset form when opened
   $effect(() => {
@@ -139,163 +139,165 @@
 >
   {#snippet trigger()}
     <Button class="gap-2 rounded-xl px-5 shadow-sm">
-      <Plus class="h-4 w-4" />
+      <Plus class="size-4" />
       <span>إضافة متدرب</span>
     </Button>
   {/snippet}
 
   {#if errorMessage}
     <div
-      class="mb-5 flex items-start gap-2.5 rounded-xl border border-destructive/25 bg-destructive/5 px-4 py-3 text-[13px] font-medium text-destructive"
+      class="flex items-start gap-2.5 rounded-xl border border-destructive/25 bg-destructive/5 px-4 py-3 text-[13px] font-medium text-destructive"
       role="alert"
     >
-      <CircleAlert class="mt-0.5 h-4 w-4 shrink-0" />
+      <CircleAlert class="mt-0.5 size-4 shrink-0" />
       <span>{errorMessage}</span>
     </div>
   {/if}
 
-  <div class="space-y-8">
-    <!-- ───────── Personal info ───────── -->
-    <section class="space-y-5">
-      <div class="flex items-center gap-3">
-        <span
-          class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary"
+  <!-- ───────── Personal info ───────── -->
+  <section class={cardClass}>
+    <div class="mb-5 flex items-center gap-2.5">
+      <span
+        class="flex size-6 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground"
+      >
+        1
+      </span>
+      <h3 class="text-sm font-extrabold text-foreground">البيانات الشخصية</h3>
+    </div>
+
+    <div class="space-y-4">
+      <!-- Name -->
+      <div class="space-y-2">
+        <Label.Root for="student-name" class={labelClass}>
+          الاسم الكامل <span class="text-destructive">*</span>
+        </Label.Root>
+
+        <div class={groupClass}>
+          <span class={slotClass}><User class="size-4.5" /></span>
+          <Input
+            id="student-name"
+            bind:value={name}
+            placeholder="مثال: أحمد محمد علي"
+            disabled={isSubmitting}
+            maxlength={255}
+            class={bareInput}
+          />
+        </div>
+      </div>
+
+      <!-- National ID -->
+      <div class="space-y-2">
+        <Label.Root for="student-nid" class={labelClass}>
+          الرقم القومي <span class="text-destructive">*</span>
+        </Label.Root>
+
+        <div class={groupClass}>
+          <span class={slotClass}><IdCard class="size-4.5" /></span>
+          <Input
+            id="student-nid"
+            bind:value={nid}
+            placeholder="أدخل الرقم القومي"
+            dir="ltr"
+            disabled={isSubmitting}
+            maxlength={255}
+            class="{bareInput} text-end tracking-widest"
+          />
+        </div>
+      </div>
+
+      <!-- Gender -->
+      <div class="space-y-2">
+        <span class={labelClass}>النوع <span class="text-destructive">*</span></span>
+
+        <div
+          role="radiogroup"
+          aria-label="النوع"
+          class="grid grid-cols-2 gap-1 rounded-xl border border-input bg-muted/60 p-1"
         >
-          <UserRound class="h-4 w-4" />
-        </span>
-        <h3 class="text-sm font-bold text-foreground">البيانات الشخصية</h3>
-        <div class="h-px flex-1 bg-border"></div>
-      </div>
-
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <!-- Name -->
-        <div class="space-y-2 sm:col-span-2">
-          <Label.Root for="student-name" class={labelClass}>
-            الاسم الكامل <span class="text-destructive">*</span>
-          </Label.Root>
-
-          <div class="group relative">
-            <User class={iconClass} />
-            <Input
-              id="student-name"
-              bind:value={name}
-              placeholder="مثال: أحمد محمد علي"
+          {#each genders as g (g.value)}
+            {@const active = gender === g.value}
+            <button
+              type="button"
+              role="radio"
+              aria-checked={active}
               disabled={isSubmitting}
-              maxlength={255}
-              class="{inputClass} ps-11"
-            />
-          </div>
-        </div>
-
-        <!-- National ID -->
-        <div class="space-y-2 sm:col-span-2">
-          <Label.Root for="student-nid" class={labelClass}>
-            الرقم القومي <span class="text-destructive">*</span>
-          </Label.Root>
-
-          <div class="group relative">
-            <IdCard class={iconClass} />
-            <Input
-              id="student-nid"
-              bind:value={nid}
-              placeholder="أدخل الرقم القومي"
-              dir="ltr"
-              disabled={isSubmitting}
-              maxlength={255}
-              class="{inputClass} pe-11 text-end tracking-widest"
-            />
-          </div>
-        </div>
-
-        <!-- Gender -->
-        <div class="space-y-2 sm:col-span-2">
-          <Label.Root class={labelClass}>
-            النوع <span class="text-destructive">*</span>
-          </Label.Root>
-
-          <RadioGroup.Root bind:value={gender} class="grid grid-cols-2 gap-3">
-            <Label.Root for="student-male" class={optionClass}>
-              <RadioGroup.Item value="male" id="student-male" disabled={isSubmitting} />
-              <Mars class="h-4.5 w-4.5" />
-              <span>ذكر</span>
-            </Label.Root>
-
-            <Label.Root for="student-female" class={optionClass}>
-              <RadioGroup.Item value="female" id="student-female" disabled={isSubmitting} />
-              <Venus class="h-4.5 w-4.5" />
-              <span>أنثى</span>
-            </Label.Root>
-          </RadioGroup.Root>
+              onclick={() => (gender = g.value)}
+              class="flex h-9 items-center justify-center gap-2 rounded-lg text-sm font-semibold transition-all focus-visible:ring-4 focus-visible:ring-primary/10 focus-visible:outline-none disabled:opacity-60 {active
+                ? 'bg-card text-primary shadow-sm ring-1 ring-border'
+                : 'text-muted-foreground hover:text-foreground'}"
+            >
+              <g.icon class="size-4" />
+              <span>{g.label}</span>
+            </button>
+          {/each}
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- ───────── Contact info ───────── -->
-    <section class="space-y-5">
-      <div class="flex items-center gap-3">
-        <span
-          class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary"
-        >
-          <Phone class="h-4 w-4" />
-        </span>
-        <h3 class="text-sm font-bold text-foreground">بيانات التواصل</h3>
-        <div class="h-px flex-1 bg-border"></div>
-      </div>
+  <!-- ───────── Contact info ───────── -->
+  <section class={cardClass}>
+    <div class="mb-5 flex items-center gap-2.5">
+      <span
+        class="flex size-6 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground"
+      >
+        2
+      </span>
+      <h3 class="text-sm font-extrabold text-foreground">بيانات التواصل</h3>
+      <span class="text-[11px] font-medium text-muted-foreground">(اختياري)</span>
+    </div>
 
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <!-- Home Phone -->
-        <div class="space-y-2">
-          <Label.Root for="student-phone-home" class={labelClass}>هاتف المنزل</Label.Root>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <!-- Home Phone -->
+      <div class="space-y-2">
+        <Label.Root for="student-phone-home" class={labelClass}>هاتف المنزل</Label.Root>
 
-          <div class="group relative">
-            <House class={iconClass} />
-            <Input
-              id="student-phone-home"
-              bind:value={phoneHome}
-              placeholder="رقم هاتف المنزل"
-              dir="ltr"
-              disabled={isSubmitting}
-              class="{inputClass} pe-11 text-end"
-            />
-          </div>
-        </div>
-
-        <!-- Work Phone -->
-        <div class="space-y-2">
-          <Label.Root for="student-phone-work" class={labelClass}>هاتف العمل</Label.Root>
-
-          <div class="group relative">
-            <Briefcase class={iconClass} />
-            <Input
-              id="student-phone-work"
-              bind:value={phoneWork}
-              placeholder="رقم هاتف العمل"
-              dir="ltr"
-              disabled={isSubmitting}
-              class="{inputClass} pe-11 text-end"
-            />
-          </div>
-        </div>
-
-        <!-- Address -->
-        <div class="space-y-2 sm:col-span-2">
-          <Label.Root for="student-address" class={labelClass}>العنوان</Label.Root>
-
-          <div class="group relative">
-            <MapPin
-              class="pointer-events-none absolute inset-s-3.5 top-3.5 h-4.5 w-4.5 text-muted-foreground/70 transition-colors group-focus-within:text-primary"
-            />
-            <Textarea
-              id="student-address"
-              bind:value={address}
-              placeholder="عنوان المتدرب..."
-              rows={3}
-              disabled={isSubmitting}
-              class="resize-none rounded-xl ps-11 {fieldClass}"
-            />
-          </div>
+        <div class={groupClass}>
+          <span class={slotClass}><House class="size-4.5" /></span>
+          <Input
+            id="student-phone-home"
+            bind:value={phoneHome}
+            placeholder="رقم هاتف المنزل"
+            dir="ltr"
+            disabled={isSubmitting}
+            class="{bareInput} text-end"
+          />
         </div>
       </div>
-    </section>
-  </div>
+
+      <!-- Work Phone -->
+      <div class="space-y-2">
+        <Label.Root for="student-phone-work" class={labelClass}>هاتف العمل</Label.Root>
+
+        <div class={groupClass}>
+          <span class={slotClass}><Briefcase class="size-4.5" /></span>
+          <Input
+            id="student-phone-work"
+            bind:value={phoneWork}
+            placeholder="رقم هاتف العمل"
+            dir="ltr"
+            disabled={isSubmitting}
+            class="{bareInput} text-end"
+          />
+        </div>
+      </div>
+
+      <!-- Address -->
+      <div class="space-y-2 sm:col-span-2">
+        <Label.Root for="student-address" class={labelClass}>العنوان</Label.Root>
+
+        <div class="{groupClass} h-auto">
+          <span class="{slotClass} items-start pt-3.5"><MapPin class="size-4.5" /></span>
+          <Textarea
+            id="student-address"
+            bind:value={address}
+            placeholder="عنوان المتدرب..."
+            rows={3}
+            disabled={isSubmitting}
+            class="min-h-24 flex-1 resize-none rounded-none border-0 bg-transparent px-3.5 py-3 text-sm shadow-none placeholder:text-muted-foreground/60 focus-visible:ring-0 dark:bg-transparent"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
 </FormLayout>

@@ -18,9 +18,9 @@
   }
 
   let {
-    onCreateBooking = () => {},
+    // onCreateBooking = () => {},
     onCreateStudent = () => {},
-    onNavigate = () => {}
+    // onNavigate = () => {}
   }: Props = $props()
 
   let dashboard = $state<DashboardStats>({

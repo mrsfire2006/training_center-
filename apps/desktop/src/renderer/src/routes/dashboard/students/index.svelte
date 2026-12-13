@@ -11,8 +11,21 @@
     Briefcase,
     GraduationCap,
     Mars,
-    Venus
+    Venus,
+
+    CircleDot,
+
+    ChevronDown,
+
+    Check,
+
+    UsersIcon
+
+
+
+
   } from '@lucide/svelte'
+  import * as Select from '$lib/components/ui/select/index.js'
 
   import Button from '$lib/components/ui/button/button.svelte'
   import PageLayout from '../_components/PageLayout.svelte'
@@ -25,6 +38,33 @@
   import DataTable from '../_components/DataTable.svelte'
   import CreateStudentForm from './_components/CreateStudentForm.svelte'
   import EditStudentForm from './_components/EditStudentForm.svelte'
+  const genderOptions = [
+    { value: 'all', label: 'كل الأنواع', icon: UsersIcon },
+    { value: 'male', label: 'ذكر', icon: Mars },
+    { value: 'female', label: 'أنثى', icon: Venus }
+  ] as const
+
+  const statusOptions = [
+    { value: 'all', label: 'كل الحالات', dot: 'bg-muted-foreground/40' },
+    { value: 'active', label: 'نشط', dot: 'bg-success' },
+    { value: 'inactive', label: 'غير نشط', dot: 'bg-muted-foreground/60' }
+  ] as const
+
+  const selectedGender = $derived(genderOptions.find((o) => o.value === genderFilter))
+  const selectedStatus = $derived(statusOptions.find((o) => o.value === statusFilter))
+
+  const triggerClass =
+    'group h-11! w-full gap-0 overflow-hidden rounded-xl border-input bg-card p-0 text-[13px] font-medium shadow-xs transition-all ' +
+    'hover:border-primary/40 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/10 ' +
+    'data-[state=open]:border-primary data-[state=open]:ring-4 data-[state=open]:ring-primary/10 [&>svg]:hidden'
+
+  const contentClass =
+    'rounded-xl border-border bg-popover p-1.5 shadow-[0_16px_32px_-8px_rgba(21,48,37,0.22)]'
+
+  const itemClass =
+    'cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium ' +
+    'data-highlighted:bg-accent data-highlighted:text-accent-foreground ' +
+    'data-[state=checked]:text-primary [&>span:first-child]:hidden'
 
   type GenderFilter = 'all' | 'male' | 'female'
   type StatusFilter = 'all' | 'active' | 'inactive'
@@ -34,9 +74,9 @@
   let statusFilter = $state<StatusFilter>('all')
   let errorMessage = $state<string | null>(null)
   let deletingStudentId = $state<number | null>(null)
-  let deleteError = $state<string | null>(null)
+  // let deleteError = $state<string | null>(null)
   let isExportingAll = $state(false)
-  let exportError = $state<string | null>(null)
+  // let exportError = $state<string | null>(null)
   // Fetch students
   async function loadStudents(page = 1) {
     studentsStore.isLoading = true
@@ -161,7 +201,7 @@
   // Export all students
   async function exportAllStudents() {
     isExportingAll = true
-    exportError = null
+    // exportError = null
 
     try {
       const pageSize = 500
@@ -203,7 +243,7 @@
       }
 
       if (allStudents.length === 0) {
-        exportError = 'لا توجد بيانات متدربين لتصديرها.'
+        // exportError = 'لا توجد بيانات متدربين لتصديرها.'
         return
       }
 
@@ -212,7 +252,7 @@
       await window.api.exportStudents(csv)
     } catch (error) {
       console.error('Failed to export all students:', error)
-      exportError = 'تعذر تصدير جميع المتدربين. حاول مرة أخرى.'
+      // exportError = 'تعذر تصدير جميع المتدربين. حاول مرة أخرى.'
     } finally {
       isExportingAll = false
     }
@@ -231,7 +271,7 @@
     if (!confirmed) return
 
     deletingStudentId = studentId
-    deleteError = null
+    // deleteError = null
 
     try {
       const endpoint = `/api/students/${studentId}`
@@ -241,7 +281,7 @@
       })
 
       if (!result.success) {
-        deleteError = 'تعذر حذف المتدرب.'
+        // deleteError = 'تعذر حذف المتدرب.'
         return
       }
 
@@ -257,7 +297,7 @@
       await loadStudents(targetPage)
     } catch (error) {
       console.error('Failed to delete student:', error)
-      deleteError = 'حدث خطأ أثناء حذف المتدرب.'
+      // deleteError = 'حدث خطأ أثناء حذف المتدرب.'
     } finally {
       deletingStudentId = null
     }
@@ -534,31 +574,86 @@
           </kbd>
         </div>
 
-        <select
+        <!-- النوع -->
+        <Select.Root
+          type="single"
           value={genderFilter}
-          class="filter-select"
-          onchange={(event) => {
-            genderFilter = (event.currentTarget as HTMLSelectElement).value as GenderFilter
+          onValueChange={(value) => {
+            genderFilter = value as GenderFilter
             void loadStudents(1)
           }}
         >
-          <option value="all">كل الأنواع</option>
-          <option value="male">ذكر</option>
-          <option value="female">أنثى</option>
-        </select>
+          <Select.Trigger dir="rtl" class={triggerClass}>
+            <span
+              class="flex h-full w-11 shrink-0 items-center justify-center border-e border-input/70 bg-muted/50 text-muted-foreground transition-colors group-hover:text-primary group-data-[state=open]:bg-primary/10 group-data-[state=open]:text-primary"
+            >
+              {#if selectedGender}
+                <selectedGender.icon class="size-4" />
+              {/if}
+            </span>
 
-        <select
+            <span class="flex-1 truncate px-3 text-start">{selectedGender?.label}</span>
+
+            <ChevronDown
+              class="me-3 size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-180"
+            />
+          </Select.Trigger>
+
+          <Select.Content dir="rtl" class={contentClass} sideOffset={6}>
+            {#each genderOptions as option (option.value)}
+              <Select.Item value={option.value} label={option.label} class={itemClass}>
+                <span class="flex w-full items-center gap-2.5">
+                  <option.icon class="size-4 text-muted-foreground" />
+                  <span class="flex-1">{option.label}</span>
+                  {#if genderFilter === option.value}
+                    <Check class="size-4 text-primary" />
+                  {/if}
+                </span>
+              </Select.Item>
+            {/each}
+          </Select.Content>
+        </Select.Root>
+
+        <!-- الحالة -->
+        <Select.Root
+          type="single"
           value={statusFilter}
-          class="filter-select"
-          onchange={(event) => {
-            statusFilter = (event.currentTarget as HTMLSelectElement).value as StatusFilter
+          onValueChange={(value) => {
+            statusFilter = value as StatusFilter
             void loadStudents(1)
           }}
         >
-          <option value="all">كل الحالات</option>
-          <option value="active">نشط</option>
-          <option value="inactive">غير نشط</option>
-        </select>
+          <Select.Trigger dir="rtl" class={triggerClass}>
+            <span
+              class="flex h-full w-11 shrink-0 items-center justify-center border-e border-input/70 bg-muted/50 text-muted-foreground transition-colors group-hover:text-primary group-data-[state=open]:bg-primary/10 group-data-[state=open]:text-primary"
+            >
+              <CircleDot class="size-4" />
+            </span>
+
+            <span class="flex flex-1 items-center gap-2 truncate px-3 text-start">
+              <span class="size-1.5 shrink-0 rounded-full {selectedStatus?.dot}"></span>
+              {selectedStatus?.label}
+            </span>
+
+            <ChevronDown
+              class="me-3 size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-180"
+            />
+          </Select.Trigger>
+
+          <Select.Content dir="rtl" class={contentClass} sideOffset={6}>
+            {#each statusOptions as option (option.value)}
+              <Select.Item value={option.value} label={option.label} class={itemClass}>
+                <span class="flex w-full items-center gap-2.5">
+                  <span class="size-2 shrink-0 rounded-full {option.dot}"></span>
+                  <span class="flex-1">{option.label}</span>
+                  {#if statusFilter === option.value}
+                    <Check class="size-4 text-primary" />
+                  {/if}
+                </span>
+              </Select.Item>
+            {/each}
+          </Select.Content>
+        </Select.Root>
       </div>
 
       <div class="flex items-center justify-between text-xs text-muted-foreground">
