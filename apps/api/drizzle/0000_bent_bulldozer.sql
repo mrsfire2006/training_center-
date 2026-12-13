@@ -1,6 +1,6 @@
 CREATE SCHEMA "auth";
 --> statement-breakpoint
-CREATE TYPE "public"."reservation_category" AS ENUM('youths', 'students', 'Working');--> statement-breakpoint
+CREATE TYPE "public"."reservation_category" AS ENUM('youths', 'students', 'working');--> statement-breakpoint
 CREATE TYPE "public"."student_gender" AS ENUM('male', 'female');--> statement-breakpoint
 CREATE TABLE "auth"."account" (
 	"id" text PRIMARY KEY NOT NULL,
@@ -51,12 +51,12 @@ CREATE TABLE "auth"."verification" (
 );
 --> statement-breakpoint
 CREATE TABLE "course" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"id" bigserial PRIMARY KEY NOT NULL,
 	"name" text NOT NULL,
 	"start_date" timestamp,
 	"end_date" timestamp,
-	"teacher_id" uuid,
-	"price" numeric DEFAULT '0',
+	"teacher_id" bigint,
+	"price" numeric DEFAULT '0' NOT NULL,
 	"room_number" text,
 	"duration" integer DEFAULT 0 NOT NULL,
 	"created_at" timestamp DEFAULT now() NOT NULL,
@@ -65,15 +65,17 @@ CREATE TABLE "course" (
 );
 --> statement-breakpoint
 CREATE TABLE "reservation" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
-	"course_id" uuid NOT NULL,
-	"student_id" uuid NOT NULL,
+	"id" bigserial PRIMARY KEY NOT NULL,
+	"course_id" bigint,
+	"student_id" bigint,
 	"category" "reservation_category" DEFAULT 'students' NOT NULL,
+	"transaction_number" text NOT NULL,
+	"voucher_number" text NOT NULL,
 	"reservation_at" timestamp DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "student" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"id" bigserial PRIMARY KEY NOT NULL,
 	"name" text NOT NULL,
 	"address" text,
 	"phone_Home" text,
@@ -85,7 +87,7 @@ CREATE TABLE "student" (
 );
 --> statement-breakpoint
 CREATE TABLE "teacher" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"id" bigserial PRIMARY KEY NOT NULL,
 	"phone_Home" text,
 	"phone_Work" text,
 	"current_work" text,
@@ -94,11 +96,20 @@ CREATE TABLE "teacher" (
 	"created_at" timestamp DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
+CREATE TABLE "user_permissions" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"user_id" text NOT NULL,
+	"resource" text NOT NULL,
+	"action" text NOT NULL,
+	CONSTRAINT "user_permissions_user_id_resource_action_unique" UNIQUE("user_id","resource","action")
+);
+--> statement-breakpoint
 ALTER TABLE "auth"."account" ADD CONSTRAINT "account_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "auth"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "auth"."session" ADD CONSTRAINT "session_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "auth"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "course" ADD CONSTRAINT "course_teacher_id_teacher_id_fk" FOREIGN KEY ("teacher_id") REFERENCES "public"."teacher"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "reservation" ADD CONSTRAINT "reservation_course_id_course_id_fk" FOREIGN KEY ("course_id") REFERENCES "public"."course"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "reservation" ADD CONSTRAINT "reservation_student_id_student_id_fk" FOREIGN KEY ("student_id") REFERENCES "public"."student"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "reservation" ADD CONSTRAINT "reservation_course_id_course_id_fk" FOREIGN KEY ("course_id") REFERENCES "public"."course"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "reservation" ADD CONSTRAINT "reservation_student_id_student_id_fk" FOREIGN KEY ("student_id") REFERENCES "public"."student"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "user_permissions" ADD CONSTRAINT "user_permissions_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "auth"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX "account_userId_idx" ON "auth"."account" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX "session_userId_idx" ON "auth"."session" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX "verification_identifier_idx" ON "auth"."verification" USING btree ("identifier");

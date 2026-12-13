@@ -1,64 +1,9 @@
 <script lang="ts">
   import * as Sidebar from '$lib/components/ui/sidebar/index.js'
   import { useSidebar } from '$lib/components/ui/sidebar/index.js'
-  import {
-    LayoutDashboard,
-    Users,
-    BookOpen,
-    Ticket,
-    ChartNoAxesColumn,
-    GraduationCap,
-    X,
-    Building2,
-    LogOut
-  } from '@lucide/svelte'
+  import { navItems } from '$lib/constants/navigation'
+  import { GraduationCap, X, Building2, LogOut } from '@lucide/svelte'
   import { isActive, navigate } from 'sv-router/generated'
-
-  const navItems = [
-    {
-      id: 'dashboard',
-      label: 'الرئيسية',
-      hint: 'ملخص الأكاديمية',
-      href: '/dashboard',
-      icon: LayoutDashboard
-    },
-    {
-      id: 'students',
-      label: 'المتدربون',
-      hint: 'إدارة ملفات المتدربين',
-      href: '/dashboard/students',
-      icon: Users
-    },
-
-    {
-      id: 'teachers',
-      label: 'المدربون',
-      hint: 'مالك الدورة',
-      href: '/dashboard/teachers',
-      icon: GraduationCap
-    },
-    {
-      id: 'courses',
-      label: 'الدورات',
-      hint: 'البرامج التدريبية',
-      href: '/dashboard/courses',
-      icon: BookOpen
-    },
-    {
-      id: 'bookings',
-      label: 'الحجوزات',
-      hint: 'التسجيلات والمقاعد',
-      href: '/dashboard/bookings',
-      icon: Ticket
-    },
-    {
-      id: 'reports',
-      label: 'التقارير',
-      hint: 'مؤشرات ونتائج',
-      href: '/dashboard/reports',
-      icon: ChartNoAxesColumn
-    }
-  ] as const
 
   const centerName = `مركز تدريب علوم الحاسب الآلي
 وتكنولوجيا المعلومات واللغات`
@@ -69,8 +14,11 @@
     roleLabel: 'مدير المركز'
   }
 
-  function logout() {
-    window.location.hash = '/auth/login'
+  async function logout() {
+    const result = await window.auth.signOut()
+    if (result.success) {
+      navigate('/auth/login')
+    }
   }
   const sidebar = useSidebar()
   const st = $derived(sidebar.state)

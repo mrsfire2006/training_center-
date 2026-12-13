@@ -1,10 +1,81 @@
-import { app, shell, BrowserWindow, Menu, protocol, net, ipcMain, screen } from 'electron'
+import { app, shell, BrowserWindow, Menu, protocol, net, ipcMain, screen, session } from 'electron'
 import { join, resolve, sep } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { pathToFileURL } from 'url'
 import { authClient } from './lib/auth-client'
+import { discoverServer } from './lib/server-discovery'
+import { Result } from '@training-center/shared'
+import { registerExportIpc } from './ipc/export.ipc'
 
+let apiBaseUrl: string | null = null
+type ApiFetchOptions = {
+  method?: string
+  headers?: Record<string, string>
+  body?: unknown
+}
+
+async function apiFetch(path: string, options: ApiFetchOptions = {}): Promise<Result<never>> {
+  if (!path.startsWith('/api/')) {
+    throw new Error('Invalid API endpoint')
+  }
+
+  apiBaseUrl ??= await discoverServer()
+
+  const url = new URL(path, apiBaseUrl)
+
+  const result = await authClient.$fetch(url.toString(), {
+    ...options,
+    credentials: 'include'
+  })
+  if (result.error) {
+    throw new Error(result.error.message)
+  }
+
+  return result.data as Result<never>
+}
+ipcMain.handle('api:fetch', async (_event, path: string, options?: ApiFetchOptions) => {
+  try {
+    return await apiFetch(path, options)
+  } catch (error) {
+    console.error('API request failed:', error)
+
+    throw error
+  }
+})
+function setupContentSecurityPolicy(): void {
+  const policy = [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: https:",
+    [
+      "connect-src 'self'",
+      'http://*:*',
+      'https://api.iconify.design',
+      ...(is.dev ? ['ws://localhost:*', 'ws://127.0.0.1:*'] : [])
+    ].join(' '),
+    "font-src 'self' data:"
+  ].join('; ')
+
+  session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
+    const headers = { ...details.responseHeaders }
+
+    // Remove the CSP injected by Better Auth.
+    for (const key of Object.keys(headers)) {
+      if (key.toLowerCase() === 'content-security-policy') {
+        delete headers[key]
+      }
+    }
+
+    // Apply our application CSP.
+    if (details.resourceType === 'mainFrame') {
+      headers['Content-Security-Policy'] = [policy]
+    }
+
+    callback({ responseHeaders: headers })
+  })
+}
 protocol.registerSchemesAsPrivileged([
   {
     scheme: 'app',
@@ -76,7 +147,32 @@ function createWindow(): void {
   }
 }
 authClient.setupMain()
+let isQuitting = false
 
+app.on('before-quit', (event) => {
+  if (isQuitting) return
+
+  const cookies = authClient.getCookie() ?? ''
+
+  const shouldForgetSession = cookies.split(';').some((cookie) => {
+    const cookieName = cookie
+      .trim()
+      .split('=', 1)[0]
+      .replace(/^__Secure-/, '')
+
+    return cookieName === 'better-auth.dont_remember'
+  })
+
+  if (!shouldForgetSession) return
+
+  event.preventDefault()
+
+  isQuitting = true
+
+  void authClient.signOut().finally(() => {
+    app.quit()
+  })
+})
 ipcMain.handle('auth:get-session', async () => {
   const result = await authClient.getSession({
     query: {}
@@ -84,9 +180,7 @@ ipcMain.handle('auth:get-session', async () => {
 
   if (result.error || !result.data) return null
 
-  return {
-    user: result.data.user
-  }
+  return result.data
 })
 ipcMain.handle('auth:sign-in', async (_event, credentials) => {
   const { email, password, rememberMe } = credentials
@@ -132,13 +226,28 @@ ipcMain.handle('auth:sign-out', async () => {
     }
   }
 })
+ipcMain.handle('server:get-url', async (): Promise<string | null> => {
+  if (apiBaseUrl) return apiBaseUrl
+
+  try {
+    apiBaseUrl = await discoverServer()
+
+    console.log('Training Center API:', apiBaseUrl)
+
+    return apiBaseUrl
+  } catch (error) {
+    console.error('Server discovery failed:', error)
+    return null
+  }
+})
 // This method will be called when Electron has finished
 // initialization and is ready to create browser windows.
 // Some APIs can only be used after this event occurs.
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
   // Set app user model id for windows
   electronApp.setAppUserModelId('com.electron')
-
+  setupContentSecurityPolicy()
+  registerExportIpc()
   // Default open or close DevTools by F12 in development
   // and ignore CommandOrControl + R in production.
   // see https://github.com/alex8088/electron-toolkit/tree/master/packages/utils
@@ -159,9 +268,6 @@ app.whenReady().then(() => {
 
     return net.fetch(pathToFileURL(filePath).toString())
   })
-
-  // IPC test
-  // ipcMain.on('ping', () => console.log('pong'))
 
   createWindow()
 

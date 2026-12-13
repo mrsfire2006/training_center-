@@ -13,22 +13,16 @@
 
   <Sidebar.Inset class="min-w-0 flex-1">
     <div class="flex min-h-svh flex-col">
-      <!-- <header
-        class="flex h-16 shrink-0 items-center gap-3 border-b border-border bg-card px-4 md:px-6"
-      >
-        <Sidebar.Trigger class="rounded-lg border border-border lg:hidden" />
-
-        <div>
-          <h1 class="text-sm font-bold text-foreground">لوحة الإدارة</h1>
-
-          <p class="text-xs text-muted-foreground">إدارة عمليات مركز أُفُق للتدريب</p>
-        </div>
-      </header> -->
       <Navbar />
 
       <main class="min-w-0 flex-1 p-4 md:p-6">
         {@render children()}
       </main>
+      <footer
+        class="border-t border-border/80 px-6 py-4 text-center text-[10px] font-medium text-muted-foreground/75"
+      >
+        مركز تدريب علوم الحاسب الآلي وتكنولوجيا المعلومات واللغات
+      </footer>
     </div>
   </Sidebar.Inset>
 </Sidebar.Provider>

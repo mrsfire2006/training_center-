@@ -4,6 +4,9 @@ import { fromNodeHeaders } from "better-auth/node";
 
 import { auth } from "./auth/auth.js";
 import { registerAuthContext } from "./plugins/auth-context.js";
+import { routes } from "./routes.js";
+import { startDiscovery } from "./plugins/discovery.js";
+
 const allowedOrigins = [
   "app://bundle",
   "http://localhost:5173",
@@ -66,21 +69,53 @@ app.route({
 });
 
 await registerAuthContext(app);
-
-app.get("/health", async () => ({
+//10.15.222.121:3000
+http: app.get("/health", async () => ({
   status: "ok",
   message: "Training Center API is running",
 }));
 
+await app.register(routes, {
+  prefix: "/api",
+});
+
 const start = async () => {
+  let stopDiscovery: (() => Promise<void>) | undefined;
+  let serverStarted = false;
+
+  app.addHook("onClose", async () => {
+    await stopDiscovery?.();
+  });
+  app.addHook("onRequest", async (request) => {
+    if (request.url.startsWith("/api/auth")) {
+      app.log.info(
+        {
+          origin: request.headers.origin,
+          host: request.headers.host,
+          referer: request.headers.referer,
+        },
+        "Auth request",
+      );
+    }
+  });
+
   try {
     await app.listen({
       port: 3000,
       host: "0.0.0.0",
     });
+
+    serverStarted = true;
+
+    stopDiscovery = await startDiscovery(3000);
   } catch (error) {
     app.log.error(error);
-    process.exit(1);
+
+    if (serverStarted) {
+      await app.close();
+    }
+
+    process.exitCode = 1;
   }
 };
 

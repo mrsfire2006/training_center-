@@ -1,4 +1,4 @@
-import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { fromNodeHeaders } from "better-auth/node";
 import { auth } from "../auth/auth.js";
 
@@ -24,13 +24,13 @@ export async function registerAuthContext(app: FastifyInstance) {
     request.session = data?.session ?? null;
   });
 }
-export async function requireAuth(
-  request: FastifyRequest,
-  reply: FastifyReply,
-) {
-  if (!request.user) {
-    return reply.code(401).send({
-      message: "Unauthorized",
-    });
-  }
-}
+// export async function requireAuth(
+//   request: FastifyRequest,
+//   reply: FastifyReply,
+// ) {
+//   if (!request.user) {
+//     return reply.code(401).send({
+//       message: "Unauthorized",
+//     });
+//   }
+// }

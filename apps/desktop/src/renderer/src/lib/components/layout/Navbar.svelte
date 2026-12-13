@@ -2,33 +2,10 @@
   import { onMount } from 'svelte'
   import * as Sidebar from '$lib/components/ui/sidebar/index.js'
 
-  import {
-    Menu,
-    ChevronLeft,
-    Search,
-    Sun,
-    Moon,
-    Bell,
-    LogOut,
-    Check,
-    ChevronDown,
-    Users,
-    CalendarCheck,
-    BookOpen,
-    LayoutDashboard,
-    BarChart3,
-    GraduationCap
-  } from '@lucide/svelte'
+  import { Menu, ChevronLeft, Search, Sun, Moon, LogOut, Check, ChevronDown } from '@lucide/svelte'
   import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js'
   import { navigate, route } from 'sv-router/generated'
-
-  type NavPath =
-    | '/dashboard'
-    | '/dashboard/students'
-    | '/dashboard/courses'
-    | '/dashboard/bookings'
-    | '/dashboard/reports'
-    | '/dashboard/teachers'
+  import { navItems, type NavPath } from '$lib/constants/navigation'
 
   type Notification = {
     id: string
@@ -36,13 +13,11 @@
     message: string
     createdAt: string
     read: boolean
-    route?: NavPath
   }
 
   type SearchResult = {
     label: string
     sub: string
-    href: NavPath
     tag: string
   }
 
@@ -104,24 +79,24 @@
       title: 'متدرب جديد',
       message: 'تم تسجيل متدرب جديد في الأكاديمية.',
       createdAt: 'منذ 5 دقائق',
-      read: false,
-      route: '/dashboard/students'
+      read: false
+      // route: '/dashboard/students'
     },
     {
       id: '2',
       title: 'حجز جديد',
       message: 'تم إنشاء حجز جديد لأحد الكورسات.',
       createdAt: 'منذ 20 دقيقة',
-      read: false,
-      route: '/dashboard/bookings'
+      read: false
+      // route: '/dashboard/bookings'
     },
     {
       id: '3',
       title: 'كورس جديد',
       message: 'تمت إضافة برنامج تدريبي جديد.',
       createdAt: 'منذ ساعة',
-      read: true,
-      route: '/dashboard/courses'
+      read: true
+      // route: '/dashboard/courses'
     }
   ])
 
@@ -156,31 +131,16 @@
     return 'الرئيسية'
   })
 
-  const pages = [
-    { label: 'الرئيسية', href: '/dashboard', desc: 'نظرة عامة على النشاط', icon: LayoutDashboard },
-    {
-      label: 'المتدربون',
-      href: '/dashboard/students',
-      desc: 'إدارة بيانات المتدربين',
-      icon: Users
-    },
-    { label: 'المدربون', href: '/dashboard/teachers', desc: 'فريق المدربين', icon: GraduationCap },
-    { label: 'الدورات', href: '/dashboard/courses', desc: 'الدورات والمواعيد', icon: BookOpen },
-    {
-      label: 'الحجوزات',
-      href: '/dashboard/bookings',
-      desc: 'متابعة الحجوزات والتسجيل',
-      icon: CalendarCheck
-    },
-    { label: 'التقارير', href: '/dashboard/reports', desc: 'إحصائيات وتحليلات', icon: BarChart3 }
-  ]
-
   const currentPage = $derived(
-    pages.find(
-      (p) =>
-        currentPath === p.href || (p.href !== '/dashboard' && currentPath.startsWith(`${p.href}/`))
+    navItems.find(
+      (item) =>
+        currentPath === item.href ||
+        (item.href !== '/dashboard' && currentPath.startsWith(`${item.href}/`))
     )?.label ?? pageTitle
   )
+
+  const current = $derived(navItems.find((item) => item.label === currentPage))
+  const CurrentIcon = $derived(current?.icon)
 
   // =========================================
   // Date
@@ -199,13 +159,13 @@
 
   const unreadCount = $derived(notifications.filter((notification) => !notification.read).length)
 
-  function markNotificationRead(id: string) {
-    const notification = notifications.find((item) => item.id === id)
+  // function markNotificationRead(id: string) {
+  //   const notification = notifications.find((item) => item.id === id)
 
-    if (notification) {
-      notification.read = true
-    }
-  }
+  //   if (notification) {
+  //     notification.read = true
+  //   }
+  // }
 
   function markAllNotificationsRead() {
     notifications.forEach((notification) => {
@@ -213,15 +173,15 @@
     })
   }
 
-  function handleNotification(notification: Notification) {
-    markNotificationRead(notification.id)
+  // function handleNotification(notification: Notification) {
+  //   markNotificationRead(notification.id)
 
-    if (notification.route) {
-      navigate(notification.route)
-    }
+  //   if (notification.route) {
+  //     navigate(notification.route)
+  //   }
 
-    notificationsOpen = false
-  }
+  //   notificationsOpen = false
+  // }
 
   // =========================================
   // Global Search
@@ -245,7 +205,7 @@
         results.push({
           label: student.name,
           sub: `${student.id} · ${student.phone}`,
-          href: '/dashboard/students',
+          // href: '/dashboard/students',
           tag: 'متدرب'
         })
       }
@@ -260,7 +220,7 @@
         results.push({
           label: course.title,
           sub: course.category,
-          href: '/dashboard/courses',
+          // href: '/dashboard/courses',
           tag: 'كورس'
         })
       }
@@ -274,7 +234,7 @@
         results.push({
           label: booking.id,
           sub: studentName,
-          href: '/dashboard/bookings',
+          // href: '/dashboard/bookings',
           tag: 'حجز'
         })
       }
@@ -283,12 +243,12 @@
     return results.slice(0, 7)
   })
 
-  function handleSearchResult(item: SearchResult) {
-    navigate(item.href)
+  // function handleSearchResult(item: SearchResult) {
+  // navigate(item.href)
 
-    globalSearch = ''
-    searchFocused = false
-  }
+  // globalSearch = ''
+  // searchFocused = false
+  // }
 
   // =========================================
   // Theme
@@ -325,8 +285,6 @@
       searchFocused = false
     }
   }
-  const current = $derived(pages.find((p) => p.label === currentPage))
-  const CurrentIcon = $derived(current?.icon)
 </script>
 
 <svelte:window onclick={handleWindowClick} />
@@ -353,7 +311,7 @@
 
     <div class="min-w-0">
       <div class="flex items-center gap-2 text-[10px] font-bold text-muted-foreground">
-        <span>أُفُق</span>
+        <span>المركز</span>
 
         <ChevronLeft size={12} />
 
@@ -392,7 +350,7 @@
              data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95"
             >
               <div class="space-y-px">
-                {#each pages as p (p.href)}
+                {#each navItems as p (p.href)}
                   {@const active = currentPage === p.label}
                   {@const Icon = p.icon}
 
@@ -483,7 +441,7 @@
             {#each searchResults as item, i (i)}
               <button
                 type="button"
-                onclick={() => handleSearchResult(item)}
+                // onclick={() => handleSearchResult(item)}
                 class="flex w-full items-center justify-between gap-3 px-4 py-3 text-right transition hover:bg-muted"
               >
                 <span class="min-w-0">
@@ -536,7 +494,7 @@
     ================================== -->
 
     <div class="topbar-dropdown relative">
-      <button
+      <!-- <button
         type="button"
         onclick={() => (notificationsOpen = !notificationsOpen)}
         class="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-background text-muted-foreground transition hover:bg-muted hover:text-foreground"
@@ -553,7 +511,7 @@
             {unreadCount}
           </span>
         {/if}
-      </button>
+      </button> -->
 
       {#if notificationsOpen}
         <div
@@ -581,7 +539,7 @@
             {#each notifications as notification (notification.id)}
               <button
                 type="button"
-                onclick={() => handleNotification(notification)}
+                // onclick={() => handleNotification(notification)}
                 class="flex w-full items-start gap-3 px-4 py-3 text-right transition hover:bg-muted"
                 class:opacity-65={notification.read}
               >

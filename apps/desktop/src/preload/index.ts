@@ -14,7 +14,18 @@ contextBridge.exposeInMainWorld('auth', {
 })
 
 // Custom APIs for renderer
-const api = {}
+const api = {
+  getApiUrl: () => ipcRenderer.invoke('server:get-url'),
+  apiFetch: (
+    path: string,
+    options?: {
+      method?: string
+      headers?: Record<string, string>
+      body?: unknown
+    }
+  ) => ipcRenderer.invoke('api:fetch', path, options),
+  exportStudents: (csv: string) => ipcRenderer.invoke('students:export', csv)
+}
 
 // Use `contextBridge` APIs to expose Electron APIs to
 // renderer only if context isolation is enabled, otherwise

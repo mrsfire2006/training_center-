@@ -63,7 +63,7 @@
 {/if} -->
 
 <script lang="ts">
-  import { navigate } from '../../../../.router/router'
+  import { navigate } from 'sv-router/generated'
 
   navigate('/auth/login')
 </script>

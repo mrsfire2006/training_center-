@@ -12,7 +12,8 @@
     Users,
     ChartNoAxesCombined,
     LoaderCircle,
-    AlertCircle
+    AlertCircle,
+    Check
   } from '@lucide/svelte'
 
   let email = $state('')
@@ -21,7 +22,7 @@
   let showPassword = $state(false)
   let isSubmitting = $state(false)
   let errorMessage = $state('')
-
+  let rememberMe = $state(false)
   async function handleSubmit(event: SubmitEvent) {
     event.preventDefault()
 
@@ -40,7 +41,8 @@
       // Connect to your real authentication API here.
       const result = await window.auth.signIn({
         email: email.trim(),
-        password
+        password,
+        rememberMe
       })
 
       if (result.error) {
@@ -185,6 +187,34 @@
                   <Eye size={18} strokeWidth={1.7} />
                 {/if}
               </button>
+            </div>
+            <div class="flex items-center justify-between">
+              <label
+                for="remember-me"
+                class="group flex cursor-pointer items-center gap-2.5 select-none"
+              >
+                <input
+                  id="remember-me"
+                  type="checkbox"
+                  bind:checked={rememberMe}
+                  disabled={isSubmitting}
+                  class="peer sr-only"
+                />
+
+                <span
+                  class="flex size-[18px] items-center justify-center rounded-[5px] border border-input bg-background text-transparent transition-all duration-200 peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-4 peer-focus-visible:ring-primary/15 peer-disabled:opacity-50 group-hover:border-primary/60"
+                >
+                  <Check size={12} strokeWidth={3} />
+                </span>
+
+                <span
+                  class="text-[12px] font-medium text-muted-foreground transition-colors group-hover:text-foreground peer-checked:text-foreground"
+                >
+                  تذكرني
+                </span>
+              </label>
+
+              <span class="text-[11px] text-muted-foreground/70"> Remember me </span>
             </div>
           </div>
 

@@ -1,4 +1,5 @@
 import {
+  bigserial,
   index,
   pgEnum,
   pgTable,
@@ -10,7 +11,7 @@ import {
 export const studentGender = pgEnum("student_gender", ["male", "female"]);
 
 export const student = pgTable("student", {
-  id: uuid("id").defaultRandom().primaryKey(),
+  id: bigserial("id", { mode: "number" }).primaryKey(),
   name: text("name").notNull(),
   address: text("address"),
   phoneHome: text("phone_Home"),

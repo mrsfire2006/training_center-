@@ -1,11 +1,16 @@
 {
   "name": "api",
+  "main": "./dist/app.js",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+
+  "files": [
+    "dist",
+    "drizzle"
+  ],
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "tsx watch src/app.ts",
+    "dev": "NODE_ENV=development tsx watch src/app.ts",
     "build": "tsc",
     "start": "node dist/app.js",
     "db:ensure": "tsx src/database/create-database.ts",
@@ -23,13 +28,16 @@
     "@fastify/cors": "^11.4.3",
     "@training-center/shared": "workspace:*",
     "better-auth": "^1.7.29",
+    "bonjour-service": "^1.4.4",
     "dotenv": "^18.0.10",
     "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.8",
-    "postgres": "^4.2.0"
+    "postgres": "^4.2.0",
+    "systeminformation": "^5.33.33"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "cross-env": "^10.1.0",
     "drizzle-kit": "^0.31.11",
     "pino-pretty": "^13.2.0",
     "tsx": "^4.23.15",

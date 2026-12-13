@@ -1,4 +1,6 @@
 import {
+  bigint,
+  bigserial,
   index,
   pgEnum,
   pgTable,
@@ -12,17 +14,22 @@ import { student } from "./student.schema.js";
 export const reservationCategory = pgEnum("reservation_category", [
   "youths",
   "students",
-  "Working",
+  "working",
 ]);
 export const reservation = pgTable("reservation", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  courseId: uuid("course_id")
-    .references(() => course.id)
-    .notNull(),
-  studentId: uuid("student_id")
-    .references(() => student.id)
-    .notNull(),
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  courseId: bigint("course_id", { mode: "number" }).references(
+    () => course.id,
+    { onDelete: "set null" },
+  ),
+
+  studentId: bigint("student_id", { mode: "number" }).references(
+    () => student.id,
+    { onDelete: "set null" },
+  ),
+
   category: reservationCategory("category").default("students").notNull(),
-  // رقم المعامله و رقم القسيمه
+  transactionNumber: text("transaction_number").notNull(),
+  voucherNumber: text("voucher_number").notNull(),
   reservationAt: timestamp("reservation_at").defaultNow().notNull(),
 });
